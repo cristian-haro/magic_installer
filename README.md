@@ -27,9 +27,10 @@
 ## Espanol
 
 ### Descripcion
-**Magic Installer** es una herramienta ligera y de codigo abierto para Windows inspirada en *Ninite*. Permite gestionar aplicaciones mediante una interfaz grafica nativa moderna (WPF) en dos modos principales:
+**Magic Installer** es una herramienta ligera y de codigo abierto para Windows inspirada en *Ninite*. Permite gestionar aplicaciones mediante una interfaz grafica nativa moderna (WPF) en tres modos principales:
 1. **Instalador por Lotes:** Seleccionar multiples programas populares organizados por categorias e instalarlos todos en lote de forma **100% silenciosa, automatica y desatendida** con **Microsoft Winget**.
-2. **Desinstalador por Lotes:** Escanear el software presente en el equipo y eliminar multiples programas seleccionados de forma masiva y limpia con un solo clic.
+2. **Actualizaciones Selectivas:** Listar los programas instalados que tienen nueva version disponible (`vActual -> vDisponible`), buscar y seleccionar exactamente `N` programas para actualizar o lanzarlos todos desde el banner superior.
+3. **Desinstalador por Lotes:** Escanear el software presente en el equipo y eliminar multiples programas seleccionados de forma masiva y limpia con un solo clic.
 
 Sin barras de publicidad, sin instaladores basura (bloatware) y **siempre descargando la version mas reciente oficial** de cada programa directamente desde los servidores de los desarrolladores.
 
@@ -57,45 +58,65 @@ Muestra una barra de progreso animada y el estado individual de instalacion, act
 </p>
 
 ### Caracteristicas Clave
-* **Doble Modo (Instalador & Desinstalador):** Cambia con un clic entre instalar paquetes nuevos y desinstalar aplicaciones existentes en lote.
+* **Triple Modo (Instalador, Actualizaciones & Desinstalador):** Cambia con un clic entre instalar paquetes nuevos, seleccionar actualizaciones disponibles y desinstalar aplicaciones existentes en lote.
+* **Actualizacion Selectiva de N Programas:** Pestana dedicada `Actualizaciones` que muestra la transicion de version (`vActual -> vDisponible`), ID del paquete, buscador en tiempo real y casillas individuales para actualizar solo los programas elegidos o todos desde el banner verde (`Ver y Seleccionar` / `Actualizar Todos`).
+* **Progreso Asincrono con Scroll Fluido:** La ejecucion de `winget` corre de forma no bloqueante en segundo plano (`DispatcherTimer`), manteniendo la interfaz y el listado de progreso totalmente desplazables durante instalaciones, actualizaciones y desinstalaciones.
+* **Pausa, Reanudacion y Cancelacion Segura:** Permite pausar la cola (se detiene al terminar la tarea activa), reanudar en cualquier momento o cancelar con confirmacion explicita terminando de forma limpia el arbol de procesos activo.
+* **Tiempo Estimado (ETA) en Vivo:** Muestra una estimacion previa en los pies de seleccion y, durante la ejecucion, reloj transcurrido, tiempo restante autocalibrado, porcentaje fluido y duracion individual por aplicacion.
 * **Desinstalador por Lotes (Bulk Uninstaller):** Escanea el software instalado en el sistema, filtra dependencias internas y desinstala programas de forma silenciosa con confirmacion de seguridad.
-* **Comprobacion Automatica de Actualizaciones:** Al iniciar, escanea de forma asincrona en segundo plano si hay programas instalados en el sistema desactualizados y muestra un banner verde superior para actualizar todo con un solo clic y monitoreo detallado.
 * **Barra de Informacion de Hardware en el Pie:** Monitoriza en tiempo real el Sistema Operativo, procesador (CPU), memoria RAM usada/total y espacio libre en la unidad `C:`.
-* **Icono Personalizado y Ejecutable Standalone:** Compilado a `Magic_Installer.exe` con icono multi-resolucion (`assets/icon.ico`) integrado nativamente en recursos Win32 y ventana WPF.
+* **Identidad Nativa e Icono en Barra de Tareas:** Compilado a `Magic_Installer.exe` con icono multi-resolucion (`assets/icon.ico`), `AppUserModelID` explicito y propiedades Win32/COM (`WM_SETICON` y `SHGetPropertyStoreForWindow`) para mostrar el icono real del programa en la barra de tareas tanto en modo `.exe` como en `.bat`.
 * **Interfaz Grafica Nativa (WPF / XAML):** Ventana visual moderna con casillas de verificacion (`CheckBoxes`) organizadas por categorias.
 * **Buscador en Tiempo Real:** Filtra instantaneamente cualquier aplicacion o categoria escribiendo en la barra superior.
 * **Deteccion Inteligente de Programas Instalados:** Escanea el sistema y resalta con una etiqueta `[Instalado]` los programas ya presentes en tu equipo.
 * **Ejecucion Standalone y Silenciosa:** Se puede ejecutar mediante el lanzador [`Magic_Installer.bat`](Magic_Installer.bat) o mediante el ejecutable compilado `Magic_Installer.exe` sin ventanas de consola visibles (`-WindowStyle Hidden`).
 * **Instalacion Desatendida:** Automatiza la aceptacion de licencias y acuerdos mediante `winget`.
-* **Siempre Actualizado:** Sincroniza fuentes antes de cada ejecucion para garantizar la ultima version estable.
-* **Monitoreo en Tiempo Real:** Vista de progreso con barra animada y estados en vivo (*En espera*, *Procesando*, *Completado*).
+* **Siempre Actualizado:** Sincroniza fuentes antes de cada instalacion para garantizar la ultima version estable.
 
 ### Estructura del Proyecto
 ```text
 magic_installer/
-│
-├── Magic_Installer.bat       <-- Lanzador principal para el usuario (1 clic)
-│
-├── assets/                   <-- Recursos graficos e icono
-│   ├── icon.ico
-│   └── screenshots/          <-- Capturas de pantalla de la interfaz
-│
-├── src/                      <-- Codigo fuente
-│   └── Magic_Installer.ps1
-│
-├── build/                    <-- Scripts de compilacion a ejecutable (.exe)
-│   ├── build.ps1
-│   ├── build.bat
-│   ├── capture.ps1
-│   └── generate_icon.ps1
-│
-├── .github/                  <-- CI/CD Workflows para Releases
-│   └── workflows/
-│       └── release.yml
-│
-├── .gitignore
-├── LICENSE
-└── README.md
+|
++-- Magic_Installer.bat       <-- Lanzador principal para el usuario (1 clic)
++-- Magic_Installer.exe       <-- Ejecutable standalone compilado
+|
++-- assets/                   <-- Recursos graficos e icono
+|   +-- icon.ico
+|   +-- icon.png
+|   +-- logo.png
+|   +-- screenshots/          <-- Capturas de pantalla de la interfaz
+|
++-- src/                      <-- Codigo fuente modular
+|   +-- Magic_Installer.ps1   <-- Punto de entrada y orquestacion principal
+|   +-- modules/              <-- Modulos especializados (<= 200 lineas)
+|       +-- Catalog.ps1
+|       +-- EtaEstimator.ps1
+|       +-- WindowIcon.ps1
+|       +-- WingetService.ps1
+|       +-- SystemInfoService.ps1
+|       +-- UiSelectionXaml.ps1
+|       +-- UiSecondaryXaml.ps1
+|       +-- UiShellXaml.ps1
+|       +-- ProgressRows.ps1
+|       +-- BatchRunner.ps1
+|       +-- InstallerView.ps1
+|       +-- UpdatesView.ps1
+|       +-- UninstallerView.ps1
+|
++-- build/                    <-- Scripts de empaquetado y compilacion (.exe)
+|   +-- build.ps1
+|   +-- build.bat
+|   +-- capture.ps1
+|   +-- generate_icon.ps1
+|
++-- .github/                  <-- CI/CD Workflows para Releases
+|   +-- workflows/
+|       +-- release.yml
+|
++-- .gitignore
++-- GEMINI.md
++-- LICENSE
++-- README.md
 ```
 
 ### Catalogo de Aplicaciones Incluidas
@@ -107,7 +128,8 @@ magic_installer/
 | **Multimedia y Diseno** | Figma, VLC Media Player, Spotify, OBS Studio, Audacity, HandBrake, GIMP, Paint.NET, Blender, K-Lite Codec Pack |
 | **Cloud** | Google Drive, Microsoft OneDrive, Dropbox, SugarSync |
 | **Sistema** | 7-Zip, WinRAR, Transmission, qBittorrent, TeamViewer, AnyDesk, Glary Utilities, CCleaner, AutoHotkey, Microsoft PowerToys, Everything, TreeSize Free, CrystalDiskInfo, CPU-Z, GPU-Z, Rufus |
-| **Dev** | Visual Studio Code, Cursor, Claude Desktop, Antigravity, Codex CLI, Git, Python 3, Android Studio, Eclipse IDE, Docker Desktop, WinSCP / FTP, GitHub Desktop, Notepad++, Node.js LTS, Postman, Windows Terminal, DBeaver |
+| **Ofimatica y Notas** | Adobe Acrobat Reader, LibreOffice, Obsidian, Notion |
+| **Dev** | Visual Studio Code, Cursor, Claude, Antigravity, Codex CLI, Git, Python 3, Android Studio, Eclipse IDE, Docker Desktop, WinSCP / FTP, GitHub Desktop, Notepad++, Node.js (LTS), Postman, Windows Terminal, DBeaver Community |
 | **Gaming y Tiendas** | Steam, Epic Games Launcher, GOG Galaxy, EA App |
 | **Seguridad y Contrasenas** | Bitwarden, KeePassXC, Malwarebytes |
 
@@ -134,9 +156,10 @@ Esto utilizara el compilador C# nativo de Windows (`csc.exe`) con manifiesto de 
 ## English
 
 ### Overview
-**Magic Installer** is a lightweight, open-source Windows tool inspired by *Ninite*. It allows users to manage applications through a clean, modern native WPF graphical interface with two primary modes:
+**Magic Installer** is a lightweight, open-source Windows tool inspired by *Ninite*. It allows users to manage applications through a clean, modern native WPF graphical interface with three primary modes:
 1. **Batch Installer Mode:** Select multiple popular applications organized by categories and install them silently and unattended using **Microsoft Winget**.
-2. **Bulk Uninstaller Mode:** Scan installed system software and remove unwanted applications in bulk with a single click.
+2. **Selective Updates Mode:** List installed applications with newer versions available (`vCurrent -> vAvailable`), search and check exactly `N` programs to upgrade, or update them all from the top banner.
+3. **Bulk Uninstaller Mode:** Scan installed system software and remove unwanted applications in bulk with a single click.
 
 Zero toolbars, zero bloatware, and **always fetching the latest official release** directly from the vendors' servers.
 
@@ -164,45 +187,65 @@ Follow real-time installation, upgrade, or uninstallation stages with an animate
 </p>
 
 ### Key Features
-* **Dual Mode (Installer & Uninstaller):** Switch seamlessly between installing new tools and removing bloatware in bulk.
+* **Triple Mode (Installer, Updates & Uninstaller):** Switch seamlessly between installing new tools, selectively upgrading outdated software, and removing bloatware in bulk.
+* **Selective N-Program Updates:** Dedicated `Actualizaciones` tab displaying version transitions (`vCurrent -> vAvailable`), package IDs, real-time filtering, and individual checkboxes to upgrade only chosen programs or all of them via the emerald banner (`Ver y Seleccionar` / `Actualizar Todos`).
+* **Non-Blocking Progress & Smooth Scrolling:** `winget` executes asynchronously via a `DispatcherTimer` state machine so the live progress list remains fully scrollable during installs, upgrades, and uninstalls.
+* **Pause, Resume & Safe Cancel:** Pause the queue cleanly (finishes the active item first), resume anytime, or cancel with an explicit confirmation dialog that terminates the active process tree safely.
+* **Live Estimated Time (ETA):** Shows pre-execution time estimates in selection footers and live elapsed clock, self-calibrated remaining ETA, smooth fractional progress bar, and per-app duration badges during execution.
 * **Bulk Uninstaller:** Scans installed software, filters out system packages, and uninstalls selected apps silently with safety confirmation prompts.
-* **Automated System Update Detection:** Silently scans in the background on startup for outdated software installed across the system and presents an actionable green top banner to upgrade everything in one click with detailed live tracking.
 * **Live System & Hardware Footer Bar:** Displays Operating System, CPU model, RAM usage (used/total), and available disk space on `C:` in real time.
-* **Embedded Custom Win32 Icon:** Compiles into a standalone `Magic_Installer.exe` with a custom multi-resolution `.ico` (`assets/icon.ico`) embedded natively.
+* **Native Taskbar Icon Identity:** Compiles into a standalone `Magic_Installer.exe` with a custom multi-resolution `.ico` (`assets/icon.ico`), explicit `AppUserModelID`, and Win32/COM window properties (`WM_SETICON` and `SHGetPropertyStoreForWindow`) so the taskbar displays the app icon reliably in both `.exe` and `.bat` modes.
 * **Modern Native UI (WPF / XAML):** Clean desktop interface featuring direct checkboxes grouped into clear categories.
 * **Real-Time Search & Filter:** Instantly filter any application or category as you type in the search bar.
 * **Smart Installed Detection:** Automatically scans Windows and highlights previously installed programs with an `[Instalado]` badge.
 * **Standalone & Hidden Execution:** Run directly through [`Magic_Installer.bat`](Magic_Installer.bat) or compile into a standalone `Magic_Installer.exe` executable without visible console windows (`-WindowStyle Hidden`).
 * **Unattended Batch Installs:** Auto-accepts package agreements and licenses via `winget`.
-* **Always Up-to-Date:** Synchronizes repository sources before every run to guarantee the newest available version.
-* **Live Progress Tracking:** Integrated progress view with an animated progress bar and real-time status badges (*Queued*, *Processing*, *Completed*).
+* **Always Up-to-Date:** Synchronizes repository sources before every install run to guarantee the newest available version.
 
 ### Repository Structure
 ```text
 magic_installer/
-│
-├── Magic_Installer.bat       <-- Main launcher for end users (1 click)
-│
-├── assets/                   <-- Visual assets and icon
-│   ├── icon.ico
-│   └── screenshots/          <-- Application UI preview screenshots
-│
-├── src/                      <-- Source code
-│   └── Magic_Installer.ps1
-│
-├── build/                    <-- Build scripts to generate standalone .exe
-│   ├── build.ps1
-│   ├── build.bat
-│   ├── capture.ps1
-│   └── generate_icon.ps1
-│
-├── .github/                  <-- GitHub Actions CI/CD workflows
-│   └── workflows/
-│       └── release.yml
-│
-├── .gitignore
-├── LICENSE
-└── README.md
+|
++-- Magic_Installer.bat       <-- Main launcher for end users (1 click)
++-- Magic_Installer.exe       <-- Compiled standalone executable
+|
++-- assets/                   <-- Visual assets and icon
+|   +-- icon.ico
+|   +-- icon.png
+|   +-- logo.png
+|   +-- screenshots/          <-- Application UI preview screenshots
+|
++-- src/                      <-- Modular source code
+|   +-- Magic_Installer.ps1   <-- Entry point and orchestration
+|   +-- modules/              <-- Single-responsibility modules (<= 200 lines)
+|       +-- Catalog.ps1
+|       +-- EtaEstimator.ps1
+|       +-- WindowIcon.ps1
+|       +-- WingetService.ps1
+|       +-- SystemInfoService.ps1
+|       +-- UiSelectionXaml.ps1
+|       +-- UiSecondaryXaml.ps1
+|       +-- UiShellXaml.ps1
+|       +-- ProgressRows.ps1
+|       +-- BatchRunner.ps1
+|       +-- InstallerView.ps1
+|       +-- UpdatesView.ps1
+|       +-- UninstallerView.ps1
+|
++-- build/                    <-- Bundling and .exe build scripts
+|   +-- build.ps1
+|   +-- build.bat
+|   +-- capture.ps1
+|   +-- generate_icon.ps1
+|
++-- .github/                  <-- GitHub Actions CI/CD workflows
+|   +-- workflows/
+|       +-- release.yml
+|
++-- .gitignore
++-- GEMINI.md
++-- LICENSE
++-- README.md
 ```
 
 ### Included Software Catalog
@@ -214,7 +257,8 @@ magic_installer/
 | **Media & Design** | Figma, VLC Media Player, Spotify, OBS Studio, Audacity, HandBrake, GIMP, Paint.NET, Blender, K-Lite Codec Pack |
 | **Cloud** | Google Drive, Microsoft OneDrive, Dropbox, SugarSync |
 | **System** | 7-Zip, WinRAR, Transmission, qBittorrent, TeamViewer, AnyDesk, Glary Utilities, CCleaner, AutoHotkey, Microsoft PowerToys, Everything, TreeSize Free, CrystalDiskInfo, CPU-Z, GPU-Z, Rufus |
-| **Dev** | Visual Studio Code, Cursor, Claude Desktop, Antigravity, Codex CLI, Git, Python 3, Android Studio, Eclipse IDE, Docker Desktop, WinSCP / FTP, GitHub Desktop, Notepad++, Node.js LTS, Postman, Windows Terminal, DBeaver |
+| **Office & Notes** | Adobe Acrobat Reader, LibreOffice, Obsidian, Notion |
+| **Dev** | Visual Studio Code, Cursor, Claude, Antigravity, Codex CLI, Git, Python 3, Android Studio, Eclipse IDE, Docker Desktop, WinSCP / FTP, GitHub Desktop, Notepad++, Node.js (LTS), Postman, Windows Terminal, DBeaver Community |
 | **Gaming Launchers** | Steam, Epic Games Launcher, GOG Galaxy, EA App |
 | **Security & Passwords** | Bitwarden, KeePassXC, Malwarebytes |
 
